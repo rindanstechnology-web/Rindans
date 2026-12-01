@@ -4,7 +4,7 @@
    Motion is limited to the boot fade, dialogs, toasts, and data refreshes.
    Cross-file globals below are declared by app.js.
    ============================================================ */
-/* global ui, renderNotifications */
+/* global ui, renderNotifications, bringToastToFront */
 (() => {
   'use strict';
 
@@ -259,6 +259,7 @@
       toast.innerHTML = `<span class="toast-icon ${type}">${iconPath}</span><span class="toast-msg"></span>`;
       toast.querySelector('.toast-msg').textContent = message;
       toast.className = `toast ${type}`;
+      bringToastToFront(toast);
       void toast.offsetWidth;
       toast.classList.add('armed');
       clearTimeout(ui.toastTimer);
