@@ -300,6 +300,14 @@ function qualityScore(checks) {
   return Math.round((checks.filter(check => check.passed).length / checks.length) * 100);
 }
 
+// Quality checks carry { id, passed, blocking, message }. Fall back to other
+// identifying fields so a check stored without a message is never a bare tick.
+function qualityCheckLabel(check) {
+  const label = check?.message || check?.name || check?.id;
+  if (!label) return 'Unnamed check';
+  return check?.detail && !check?.message ? `${label}: ${check.detail}` : String(label);
+}
+
 function nextAction(item) {
   if (item.schedule_status === 'published') return 'View';
   if (item.review_status === 'needs_attention') return 'Fix issues';
@@ -1081,7 +1089,7 @@ async function openContent(productionId) {
         <div class="content-layout">
           <div>
             <div class="preview">${item.assetUrls.video ? `<video controls preload="metadata" poster="${item.assetUrls.thumbnail || ''}"><source src="${item.assetUrls.video}" type="video/mp4"></video>` : item.assetUrls.thumbnail ? `<img src="${item.assetUrls.thumbnail}" alt="Generated thumbnail">` : '<div class="preview-placeholder">No playable preview was produced.</div>'}</div>
-            <div class="quality-grid">${(item.qualityChecks || []).map(check => `<div class="quality-check ${check.passed ? 'pass' : 'fail'}">${check.passed ? '✓' : '×'} ${escapeHTML(check.message)}</div>`).join('') || '<div class="quality-check">No quality results recorded.</div>'}</div>
+            <div class="quality-grid">${(item.qualityChecks || []).map(check => `<div class="quality-check ${check.passed ? 'pass' : 'fail'}">${check.passed ? '✓' : '×'} ${escapeHTML(qualityCheckLabel(check))}</div>`).join('') || '<div class="quality-check">No quality results recorded.</div>'}</div>
             ${item.review_notes ? `<p class="callout">${escapeHTML(item.review_notes)}</p>` : ''}
           </div>
           <div class="editor">

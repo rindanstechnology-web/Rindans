@@ -173,9 +173,10 @@ class DemoSeedService {
         privacyStatus: 'private'
       },
       qualityChecks: [
-        { name: 'Real MP4 container verified', passed: !media1.simulated, blocking: true, detail: 'Local sandbox sample MP4.' },
-        { name: 'Narration audio ready', passed: !media1.simulated, blocking: true, detail: 'Sandbox local TTS audio.' },
-        { name: 'Evidence Desk claims linked', passed: true, blocking: false, detail: '2/2 claims linked to archival sources.' }
+        // Same shape as OperatorService.check(): { id, passed, blocking, message }.
+        { id: 'final_video', passed: !media1.simulated, blocking: true, message: 'Real MP4 container verified (local sandbox sample)' },
+        { id: 'narration', passed: !media1.simulated, blocking: true, message: 'Narration audio ready (sandbox local TTS)' },
+        { id: 'provenance', passed: true, blocking: false, message: '2/2 factual claims linked to archival sources' }
       ],
       reviewNotes: 'Demo production ready to explore in Review Studio, Feed Simulator, Run Receipt, Export Pack, and Localization Studio.'
     });
