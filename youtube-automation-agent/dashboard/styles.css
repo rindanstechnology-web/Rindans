@@ -691,6 +691,8 @@ label:has(input:disabled) > span { color: var(--muted); }
 /* ============ Toast & loading ============ */
 .toast {
   position: fixed; right: 28px; bottom: 28px; max-width: 380px;
+  /* Undo the browser's [popover] defaults (inset: 0; margin: auto) so it keeps its corner. */
+  top: auto; left: auto; margin: 0; overflow: visible;
   background: rgba(18, 23, 32, .96); backdrop-filter: blur(12px);
   border: 1px solid var(--line-strong); border-left: 3px solid var(--green);
   border-radius: var(--radius); padding: 13px 16px; z-index: 30;
@@ -752,7 +754,7 @@ label:has(input:disabled) > span { color: var(--muted); }
   .growth-experiment-card .learning-actions { flex-wrap: wrap; }
   .growth-experiment-card .learning-actions .button, .growth-experiment-card .learning-actions .text-button { flex: 1 1 140px; justify-content: center; text-align: center; }
   .scene-actions { gap: 4px 11px; }
-  .toast { left: 16px; right: 16px; max-width: none; }
+  .toast { left: 16px; right: 16px; width: auto; max-width: none; }
 }
 
 /* ============ Reduced motion ============ */

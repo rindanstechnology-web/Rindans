@@ -56,10 +56,21 @@ async function api(url, options = {}, retry = true) {
   return data;
 }
 
+// An open modal <dialog> sits in the browser's top layer and covers ordinary page
+// content, so a plain fixed-position toast is hidden behind it (e.g. a failed scene
+// save in Content Review). Re-showing the toast as a manual popover puts it in the
+// top layer as well, above any dialog that is already open.
+function bringToastToFront(toast) {
+  if (typeof toast.showPopover !== 'function') return;
+  if (toast.matches(':popover-open')) toast.hidePopover();
+  toast.showPopover();
+}
+
 function showToast(message, type = 'success') {
   const toast = $('#toast');
   toast.textContent = message;
   toast.className = `toast ${type}`;
+  bringToastToFront(toast);
   clearTimeout(ui.toastTimer);
   ui.toastTimer = setTimeout(() => toast.classList.add('hidden'), 4200);
 }
