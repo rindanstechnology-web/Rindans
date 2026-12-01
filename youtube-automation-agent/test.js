@@ -4458,6 +4458,52 @@ class SystemTest {
         if (blockedPublish.status !== 403) {
           throw new Error(`Demo mode must block live /publish with 403, got ${blockedPublish.status}`);
         }
+
+        // Scene editing works in the sandbox; provider-backed scene actions are refused.
+        const sceneBase = `${base}/api/content/demo_prod_concorde/scenes`;
+        const json = { 'Content-Type': 'application/json' };
+        const newNarration = 'Concorde could burn around two tonnes of fuel just taxiing to the runway.';
+        const edited = await fetch(`${sceneBase}/demo_scene_2`, {
+          method: 'PATCH', headers: json, body: JSON.stringify({ scriptText: newNarration })
+        });
+        const editedBody = await edited.json();
+        if (edited.status !== 200 || editedBody.result?.scriptText !== newNarration || editedBody.result?.narrationStatus !== 'stale') {
+          throw new Error(`Demo scene edit failed: ${edited.status} ${JSON.stringify(editedBody)}`);
+        }
+        const afterEdit = await agent.db.getProductionBundle('demo_prod_concorde');
+        if (!afterEdit.provenance?.claims?.some(claim => claim.text === newNarration && claim.status === 'pending')) {
+          throw new Error('Demo scene narration edit did not queue a factual claim for review');
+        }
+        const reordered = await fetch(`${sceneBase}/reorder`, {
+          method: 'POST', headers: json, body: JSON.stringify({ sceneIds: ['demo_scene_2', 'demo_scene_1', 'demo_scene_3'] })
+        });
+        if (reordered.status !== 200) throw new Error(`Demo scene reorder failed with ${reordered.status}`);
+        const png = await require('sharp')({ create: { width: 64, height: 36, channels: 3, background: '#223344' } }).png().toBuffer();
+        const imageUpload = await fetch(`${sceneBase}/demo_scene_1/asset`, {
+          method: 'PUT', headers: { 'Content-Type': 'image/png', 'x-file-name': 'scene.png', 'x-rights-confirmed': 'true' }, body: png
+        });
+        if (imageUpload.status !== 200) throw new Error(`Demo image scene replacement failed with ${imageUpload.status}`);
+        for (const sceneId of ['demo_scene_1', 'demo_scene_3']) { // uploaded and seeded assets
+          const asset = await fetch(`${sceneBase}/${sceneId}/asset`);
+          if (asset.status !== 200 || !String(asset.headers.get('content-type')).startsWith('image/')) {
+            throw new Error(`Demo scene asset ${sceneId} must be served from the sandbox, got ${asset.status}`);
+          }
+        }
+
+        const blockedSceneActions = [
+          ['GET', `${sceneBase}/demo_scene_1/estimate`],
+          ['POST', `${sceneBase}/demo_scene_1/regenerate`],
+          ['POST', `${sceneBase}/demo_scene_1/narration`],
+          ['POST', `${sceneBase}/rebuild`],
+          ['PUT', `${sceneBase}/demo_scene_1/asset`, { 'Content-Type': 'video/mp4', 'x-rights-confirmed': 'true' }, Buffer.from('x')]
+        ];
+        for (const [method, url, headers = json, body = method === 'GET' ? undefined : '{}'] of blockedSceneActions) {
+          const blocked = await fetch(url, { method, headers, body });
+          const blockedBody = await blocked.json().catch(() => ({}));
+          if (blocked.status !== 403 || blockedBody.code !== 'DEMO_MODE') {
+            throw new Error(`Demo mode must refuse ${method} ${url.replace(base, '')} with 403 DEMO_MODE, got ${blocked.status}`);
+          }
+        }
       } finally {
         await new Promise(resolve => server.close(resolve));
       }

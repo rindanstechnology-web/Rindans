@@ -217,12 +217,13 @@ class DemoSeedService {
           {
             id: 'src_nasa_boom', title: 'NASA Supersonic Flight & Sonic Boom Archive',
             url: 'https://www.nasa.gov/aeronautics/', sourceType: 'official', publisher: 'NASA',
-            verified: true, notes: 'Demo archival reference.'
+            // ProvenanceService reads `status`; supported claims must cite a verified source.
+            status: 'verified', notes: 'Demo archival reference.'
           },
           {
             id: 'src_museum_concorde', title: 'Smithsonian Air & Space Concorde Fact Sheet',
             url: 'https://airandspace.si.edu/', sourceType: 'official', publisher: 'Smithsonian',
-            verified: true, notes: 'Fleet count (20 aircraft built).'
+            status: 'verified', notes: 'Fleet count (20 aircraft built).'
           }
         ],
         claims: [

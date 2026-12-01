@@ -95,6 +95,10 @@ class YouTubeAutomationAgent {
         this.activation = new ActivationMetrics(this.db);
         this.readiness = new ProductionReadinessService(this.db, this.credentials);
         this.shorts = new ShortsRepurposingService(this.db, null, { logger: this.logger });
+        // Scene editing (text, order, locks, intentional silence, image replacement) only
+        // touches the sandbox database and demo folder. Actions that need AI or render
+        // providers are refused by rejectInDemo() in the scene routes.
+        this.scenes = new SceneRepairService(this.db, null, { logger: this.logger, dataRoot: demoDir });
         this.exportPack = new ExportPackService(this.db, { logger: this.logger, outputRoot: path.join(demoDir, 'exports') });
         this.receipts = new RunReceiptService(this.db, { logger: this.logger });
         this.feedSimulator = new FeedSimulatorService(this.db, null, { logger: this.logger });
@@ -721,6 +725,7 @@ class YouTubeAutomationAgent {
 
     this.app.get('/api/content/:productionId/scenes/:sceneId/estimate', async (req, res) => {
       try {
+        if (this.rejectInDemo(res, 'Scene regeneration')) return;
         if (!this.scenes) return res.status(503).json({ error: 'Scene repair requires completed setup' });
         const result = await this.scenes.regenerationEstimate(req.params.productionId, req.params.sceneId, {
           provider: req.query.provider
@@ -755,6 +760,7 @@ class YouTubeAutomationAgent {
 
     this.app.post('/api/content/:productionId/scenes/:sceneId/regenerate', protect, async (req, res) => {
       try {
+        if (this.rejectInDemo(res, 'Scene regeneration')) return;
         if (!this.scenes) return res.status(503).json({ error: 'Scene repair requires completed setup' });
         const result = await this.scenes.regenerate(req.params.productionId, req.params.sceneId, req.body || {});
         await this.refreshContentReview(req.params.productionId, 'Regenerated scene must be rebuilt and reviewed');
@@ -825,6 +831,7 @@ class YouTubeAutomationAgent {
 
     this.app.post('/api/content/:productionId/scenes/:sceneId/narration', protect, async (req, res) => {
       try {
+        if (this.rejectInDemo(res, 'Narration regeneration')) return;
         if (!this.scenes) return res.status(503).json({ error: 'Narration recovery requires completed setup' });
         const result = await this.scenes.regenerateNarration(req.params.productionId, req.params.sceneId, req.body || {});
         await this.refreshContentReview(req.params.productionId, 'Narration regenerated; rebuild the final video before approval');
@@ -854,6 +861,8 @@ class YouTubeAutomationAgent {
       express.raw({ type: ['image/*', 'video/*'], limit: '100mb' }),
       async (req, res) => {
         try {
+          if (String(req.get('content-type') || '').toLowerCase().startsWith('video/') &&
+            this.rejectInDemo(res, 'Video scene replacement')) return;
           if (!this.scenes) return res.status(503).json({ error: 'Scene repair requires completed setup' });
           const result = await this.scenes.replaceAsset(req.params.productionId, req.params.sceneId, {
             buffer: req.body,
@@ -872,6 +881,7 @@ class YouTubeAutomationAgent {
 
     this.app.post('/api/content/:productionId/scenes/rebuild', protect, async (req, res) => {
       try {
+        if (this.rejectInDemo(res, 'Rebuilding the final video')) return;
         if (!this.scenes) return res.status(503).json({ error: 'Scene repair requires completed setup' });
         const result = await this.scenes.rebuild(req.params.productionId);
         await this.refreshContentReview(req.params.productionId, 'Scene repair rebuilt; final approval is required');
@@ -886,8 +896,12 @@ class YouTubeAutomationAgent {
         const scene = await this.db.getProductionScene(req.params.productionId, req.params.sceneId);
         if (!scene?.assetPath) return res.status(404).json({ error: 'Scene asset not found' });
         const resolved = path.resolve(scene.assetPath);
-        const dataRoot = path.resolve(__dirname, 'data');
-        if (!resolved.startsWith(`${dataRoot}${path.sep}`)) return res.status(403).json({ error: 'Scene asset path is not allowed' });
+        const allowedRoots = [path.resolve(__dirname, 'data')];
+        // Demo scene assets (seeded and uploaded) live in the isolated sandbox folder.
+        if (this.demoMode && this.demoAssetsDir) allowedRoots.push(path.resolve(path.dirname(this.demoAssetsDir)));
+        if (!allowedRoots.some(root => resolved.startsWith(`${root}${path.sep}`))) {
+          return res.status(403).json({ error: 'Scene asset path is not allowed' });
+        }
         await fs.access(resolved);
         return res.sendFile(resolved);
       } catch (_error) {
@@ -2048,6 +2062,18 @@ class YouTubeAutomationAgent {
         script: bundle.assets?.script?.originalPath ? `/api/content/${bundle.id}/asset/script` : null
       }
     };
+  }
+
+  // In the demo sandbox, refuse actions that need AI or render providers (they could
+  // spend credits, and the sandbox has none configured). Returns true when it responded.
+  rejectInDemo(res, action) {
+    if (!this.demoMode) return false;
+    res.status(403).json({
+      success: false,
+      code: 'DEMO_MODE',
+      error: `${action} is disabled in interactive demo mode. Scene text, order, locks, intentional silence and image replacements still work.`
+    });
+    return true;
   }
 
   async refreshContentReview(productionId, reviewNotes) {

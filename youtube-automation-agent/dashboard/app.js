@@ -980,10 +980,13 @@ function renderSceneEditor(item, canReview = true) {
   const audio = item.assets?.audio || {};
   const intentionalSilence = audio.intentionalSilence === true;
   const narrationIssues = scenes.filter(scene => !['current', 'intentional_silence'].includes(scene.narrationStatus)).length;
+  // The demo sandbox has no AI or render providers; the server refuses these actions there.
+  const demo = ui.state?.system?.demoMode === true;
+  const demoOff = demo ? 'disabled title="Disabled in interactive demo mode"' : '';
   return `<section class="scene-repair-panel">
     <div class="panel-heading scene-heading">
-      <div><p class="eyebrow">SCENE REPAIR STUDIO</p><h3>Repair the timeline, not the whole video</h3><p>Edit, replace, or regenerate one scene. Changes remain draft-only until the timeline is rebuilt and approved.</p></div>
-      ${canReview ? `<button type="button" class="button primary small" data-rebuild-scenes="${escapeHTML(item.id)}">Rebuild final video</button>` : ''}
+      <div><p class="eyebrow">SCENE REPAIR STUDIO</p><h3>Repair the timeline, not the whole video</h3><p>Edit, replace, or regenerate one scene. Changes remain draft-only until the timeline is rebuilt and approved.${demo ? ' In demo mode you can edit, reorder, lock and replace images; regenerating and rebuilding need a configured setup.' : ''}</p></div>
+      ${canReview ? `<button type="button" class="button primary small" data-rebuild-scenes="${escapeHTML(item.id)}" ${demoOff}>Rebuild final video</button>` : ''}
     </div>
     <div class="narration-recovery ${intentionalSilence ? 'intentional' : narrationIssues ? 'attention' : ''}">
       <div><p class="eyebrow">NARRATION RELIABILITY</p><strong>${intentionalSilence ? 'Intentional silence confirmed' : narrationIssues ? `${narrationIssues} scene${narrationIssues === 1 ? '' : 's'} need narration` : 'Narration evidence is current'}</strong>
@@ -1024,9 +1027,9 @@ function renderSceneEditor(item, canReview = true) {
             <button type="button" class="text-button" data-scene-move="up" ${disabled || index === 0 ? 'disabled' : ''}>↑ Earlier</button>
             <button type="button" class="text-button" data-scene-move="down" ${disabled || index === scenes.length - 1 ? 'disabled' : ''}>↓ Later</button>
             <button type="button" class="text-button approve" data-scene-save ${disabled ? 'disabled' : ''}>Save scene</button>
-            <button type="button" class="text-button" data-scene-narration ${disabled ? 'disabled' : ''}>Regenerate narration only</button>
-            <button type="button" class="text-button" data-scene-regenerate ${disabled ? 'disabled' : ''}>Regenerate scene</button>
-            <label class="text-button upload-button ${disabled ? 'disabled' : ''}">Replace asset<input type="file" data-scene-upload accept="image/png,image/jpeg,image/webp,video/mp4" ${disabled ? 'disabled' : ''}></label>
+            <button type="button" class="text-button" data-scene-narration ${disabled ? 'disabled' : demoOff}>Regenerate narration only</button>
+            <button type="button" class="text-button" data-scene-regenerate ${disabled ? 'disabled' : demoOff}>Regenerate scene</button>
+            <label class="text-button upload-button ${disabled ? 'disabled' : ''}">Replace asset<input type="file" data-scene-upload accept="image/png,image/jpeg,image/webp${demo ? '' : ',video/mp4'}" ${disabled ? 'disabled' : ''}></label>
             <button type="button" class="text-button" data-scene-lock>${scene.locked ? 'Unlock' : 'Lock'}</button>
           </div>` : ''}
         </article>`;
