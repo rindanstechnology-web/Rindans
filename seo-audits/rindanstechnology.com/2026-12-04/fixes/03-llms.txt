@@ -1,0 +1,13 @@
+# AI Accountant by Rindans Technology
+
+> AI Accountant is web-based accounting software for growing businesses in Pakistan. It covers sales and invoices, purchases, inventory across branches, expenses with approvals, customer and supplier statements, and a business dashboard. Every account starts with a free demo; no card is needed.
+
+## Product
+- [Home](https://rindanstechnology.com/): Features, how it works and pricing overview
+
+## Policies
+- [Privacy Policy](https://rindanstechnology.com/privacy)
+- [Terms of Service](https://rindanstechnology.com/terms)
+
+## Contact
+- Email: support@rindanstechnology.com
