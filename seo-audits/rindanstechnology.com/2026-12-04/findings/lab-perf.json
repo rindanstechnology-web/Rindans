@@ -1,0 +1,28 @@
+{
+ "desktop": {
+  "ttfb": 1152.2000000000116,
+  "fcp": 2592,
+  "dcl": 2552.399999999994,
+  "load": 3964.7000000000116,
+  "lcp": 4752,
+  "lcpEl": "SPAN Clearly accounted for.",
+  "cls": 0,
+  "requests": 25,
+  "bytes_decoded": 1249684,
+  "js_bytes_decoded": 1013466,
+  "wall_ms": 7243
+ },
+ "mobile": {
+  "ttfb": 268.0999999999767,
+  "fcp": 1000,
+  "dcl": 978.0999999999767,
+  "load": 1698.5,
+  "lcp": 2600,
+  "lcpEl": "SPAN Clearly accounted for.",
+  "cls": 0,
+  "requests": 25,
+  "bytes_decoded": 1250394,
+  "js_bytes_decoded": 1013466,
+  "wall_ms": 5142
+ }
+}

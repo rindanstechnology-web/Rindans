@@ -1,0 +1,213 @@
+{
+  "meta": {
+    "start_url": "https://rindanstechnology.com/",
+    "canonical_host": "rindanstechnology.com",
+    "pages_crawled": 5,
+    "max_pages": 100,
+    "robots_skipped": 0,
+    "robots_status": "unavailable_4xx",
+    "robots_http_status": 404,
+    "robots_error": null,
+    "crawl_blocked_reason": null,
+    "errors_count": 0,
+    "sitemap_urls_count": 0,
+    "depth_limited": false,
+    "rate_limited": false,
+    "truncated": false,
+    "crawl_complete": true
+  },
+  "summary": {
+    "status_counts": {
+      "200": 5
+    },
+    "duplicate_titles": [
+      {
+        "title": "AI Accountant",
+        "urls": [
+          "https://rindanstechnology.com/login",
+          "https://rindanstechnology.com/register"
+        ]
+      }
+    ],
+    "duplicate_descriptions": [
+      {
+        "meta_description": "Smart Accounting. Smart Taxation. Smarter Business. \u2014 Rindans Technology",
+        "urls": [
+          "https://rindanstechnology.com/login",
+          "https://rindanstechnology.com/register"
+        ]
+      }
+    ],
+    "duplicate_h1s": [],
+    "missing_titles": [],
+    "missing_descriptions": [],
+    "thin_pages_under_300w": [
+      "https://rindanstechnology.com/login",
+      "https://rindanstechnology.com/register"
+    ],
+    "redirect_chains": [],
+    "broken_internal_links": [],
+    "orphan_urls": [],
+    "orphans_verified": true,
+    "unverified_orphan_candidates": [],
+    "uncrawled_sitemap_urls": [],
+    "ai_directive_pages": [],
+    "top_linked_pages": [
+      {
+        "url": "https://rindanstechnology.com/register",
+        "inlinks": 3
+      },
+      {
+        "url": "https://rindanstechnology.com/",
+        "inlinks": 2
+      },
+      {
+        "url": "https://rindanstechnology.com/privacy",
+        "inlinks": 2
+      },
+      {
+        "url": "https://rindanstechnology.com/terms",
+        "inlinks": 2
+      },
+      {
+        "url": "https://rindanstechnology.com/login",
+        "inlinks": 1
+      }
+    ],
+    "least_linked_pages": [
+      {
+        "url": "https://rindanstechnology.com/login",
+        "inlinks": 1
+      },
+      {
+        "url": "https://rindanstechnology.com/",
+        "inlinks": 2
+      },
+      {
+        "url": "https://rindanstechnology.com/privacy",
+        "inlinks": 2
+      },
+      {
+        "url": "https://rindanstechnology.com/terms",
+        "inlinks": 2
+      },
+      {
+        "url": "https://rindanstechnology.com/register",
+        "inlinks": 3
+      }
+    ]
+  },
+  "pages": [
+    {
+      "url": "https://rindanstechnology.com/",
+      "final_url": "https://rindanstechnology.com/",
+      "status": 200,
+      "depth": 0,
+      "redirect_hops": 0,
+      "title": "AI Accountant \u2014 Accounting software for growing businesses in Pakistan",
+      "title_len": 70,
+      "meta_description": "Sales, purchases, inventory and expenses in one simple workspace. Invoices, stock across branches, customer and supplier statements, and a dashboard that adds up. Start with a free demo, no card needed.",
+      "desc_len": 202,
+      "h1": [
+        "Your business.Clearly accounted for."
+      ],
+      "h1_count": 1,
+      "word_count": 472,
+      "canonical": "https://rindanstechnology.com",
+      "inlinks": 2,
+      "outlinks": 4,
+      "images_total": 2,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://rindanstechnology.com/login",
+      "final_url": "https://rindanstechnology.com/login",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "AI Accountant",
+      "title_len": 13,
+      "meta_description": "Smart Accounting. Smart Taxation. Smarter Business. \u2014 Rindans Technology",
+      "desc_len": 72,
+      "h1": [],
+      "h1_count": 0,
+      "word_count": 2,
+      "canonical": null,
+      "inlinks": 1,
+      "outlinks": 0,
+      "images_total": 0,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://rindanstechnology.com/privacy",
+      "final_url": "https://rindanstechnology.com/privacy",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Privacy Policy \u00b7 AI Accountant \u00b7 AI Accountant",
+      "title_len": 46,
+      "meta_description": "What is collected, why it is held, and who can see it.",
+      "desc_len": 54,
+      "h1": [
+        "Privacy Policy"
+      ],
+      "h1_count": 1,
+      "word_count": 639,
+      "canonical": null,
+      "inlinks": 2,
+      "outlinks": 3,
+      "images_total": 1,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://rindanstechnology.com/register",
+      "final_url": "https://rindanstechnology.com/register",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "AI Accountant",
+      "title_len": 13,
+      "meta_description": "Smart Accounting. Smart Taxation. Smarter Business. \u2014 Rindans Technology",
+      "desc_len": 72,
+      "h1": [],
+      "h1_count": 0,
+      "word_count": 2,
+      "canonical": null,
+      "inlinks": 3,
+      "outlinks": 0,
+      "images_total": 0,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://rindanstechnology.com/terms",
+      "final_url": "https://rindanstechnology.com/terms",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Terms of Service \u00b7 AI Accountant \u00b7 AI Accountant",
+      "title_len": 48,
+      "meta_description": "The agreement between a business and Rindans Technology.",
+      "desc_len": 56,
+      "h1": [
+        "Terms of Service"
+      ],
+      "h1_count": 1,
+      "word_count": 674,
+      "canonical": null,
+      "inlinks": 2,
+      "outlinks": 3,
+      "images_total": 1,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    }
+  ]
+}

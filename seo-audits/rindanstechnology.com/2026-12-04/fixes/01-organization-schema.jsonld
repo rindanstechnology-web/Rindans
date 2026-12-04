@@ -1,0 +1,10 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://rindanstechnology.com/#organization",
+  "name": "Rindans Technology",
+  "url": "https://rindanstechnology.com/",
+  "logo": "https://rindanstechnology.com/icon.png",
+  "email": "support@rindanstechnology.com",
+  "areaServed": { "@type": "Country", "name": "Pakistan" }
+}

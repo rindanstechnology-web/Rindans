@@ -1,0 +1,20 @@
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": "https://rindanstechnology.com/#software",
+  "name": "AI Accountant",
+  "alternateName": "AI Accountant by Rindans Technology",
+  "applicationCategory": "BusinessApplication",
+  "applicationSubCategory": "Accounting software",
+  "operatingSystem": "Web browser",
+  "url": "https://rindanstechnology.com/",
+  "description": "Accounting software for growing businesses in Pakistan: sales and invoices, purchases, inventory across branches, expenses with approvals, and customer and supplier statements.",
+  "publisher": { "@id": "https://rindanstechnology.com/#organization" },
+  "areaServed": { "@type": "Country", "name": "Pakistan" },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "PKR",
+    "description": "Free demo of the whole product, no card needed."
+  }
+}
