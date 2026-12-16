@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Accountant by Rindans Technology | Accounting, stock and FBR invoicing for Pakistani businesses</title>
+<meta name="description" content="Snap a bill and AI Accountant turns it into a ledger entry. Sales, stock, expenses, partners' profit share and FBR digital invoicing, in English and Urdu. 7-day free demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#17204A;        /* ledger ink: text, dark surfaces */
+  --khata:#A1172F;      /* the red cloth cover of a shop khata: the one accent */
+  --rule:#D5DDF0;       /* blue ruled lines of a ledger page */
+  --margin:#E9A9B4;     /* the red margin line */
+  --paper:#FBFBF8;      /* page */
+  --slip:#FFFDF4;       /* bill / receipt paper */
+  --muted:#4F5878;
+  --ok:#1F6B4A;
+  --wrap:1180px;
+  --display:"Archivo",system-ui,sans-serif;
+  --urdu:"Noto Nastaliq Urdu",serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--display);font-stretch:100%;-webkit-font-smoothing:antialiased}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--khata);outline-offset:3px;border-radius:4px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+.ur{font-family:var(--urdu);direction:rtl;line-height:2.1}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;letter-spacing:-.01em}
+h2{font-size:clamp(32px,4.2vw,52px);font-stretch:72%;font-weight:800;max-width:16ch}
+h3{font-size:21px;font-weight:700;font-stretch:90%}
+p{margin:0}
+.lead{font-size:19px;color:var(--muted);max-width:56ch}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;font:700 16px var(--display);text-decoration:none;border:2px solid var(--ink);cursor:pointer;transition:background .15s,color .15s}
+.btn-red{background:var(--khata);border-color:var(--khata);color:#fff}
+.btn-red:hover{background:#86122A;border-color:#86122A}
+.btn-line{background:transparent;color:var(--ink)}
+.btn-line:hover{background:var(--ink);color:#fff}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(251,251,248,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.nav{display:flex;align-items:center;gap:28px;height:72px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-stretch:80%;font-size:20px}
+.logo-mark{width:34px;height:34px;border-radius:8px;background:var(--khata);color:#fff;display:grid;place-items:center;font-size:19px}
+.logo small{display:block;font-weight:500;font-size:12px;font-stretch:100%;color:var(--muted);margin-top:-3px}
+.nav-links{display:flex;gap:26px;margin-left:auto}
+.nav-links a{text-decoration:none;font-weight:600;font-size:15px}
+.nav-links a:hover{color:var(--khata)}
+.nav-actions{display:flex;align-items:center;gap:14px}
+.nav-actions .signin{text-decoration:none;font-weight:600;font-size:15px}
+.nav .btn{padding:10px 18px;font-size:15px;gap:0}
+.menu-btn{display:none;background:none;border:0;padding:8px;cursor:pointer;color:var(--ink)}
+@media (max-width:900px){
+  .nav-links{display:none;position:absolute;top:72px;left:0;right:0;flex-direction:column;gap:0;background:var(--paper);border-bottom:1px solid var(--rule);padding:8px 24px 16px}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:12px 0;border-bottom:1px solid var(--rule)}
+  .nav-actions{margin-left:auto}
+  .nav-actions .signin{display:none}
+  .menu-btn{display:block}
+}
+@media (max-width:520px){.logo small{display:none}.logo{font-size:18px;white-space:nowrap}.nav{gap:12px}.nav .btn{padding:9px 14px;font-size:14px;white-space:nowrap}.nav .btn .long{display:none}}
+
+/* hero */
+.hero{padding:72px 0 56px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(46px,7.4vw,96px);font-stretch:66%;font-weight:800;line-height:.94;letter-spacing:-.015em}
+.hero .ur{font-size:clamp(22px,2.6vw,30px);color:var(--khata);margin:18px 0 18px;text-align:left}
+.hero .lead{margin-bottom:30px}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;color:var(--muted);padding:0;margin:0;list-style:none}
+.facts li{display:flex;align-items:center;gap:7px}
+.facts svg{color:var(--ok);flex:none}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr}.hero{padding-top:40px}}
+
+/* the khata: bill becomes entries */
+.desk{position:relative;padding:20px 0 90px 40px}
+.khata{background:#fff;border-radius:6px 14px 14px 6px;box-shadow:0 30px 60px -30px rgba(23,32,74,.45),0 0 0 1px var(--rule);position:relative;overflow:hidden;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 39px,var(--rule) 39px 40px);background-position:0 54px}
+.khata::before{content:"";position:absolute;top:0;bottom:0;left:74px;width:2px;background:var(--margin)}
+.khata::after{content:"";position:absolute;top:0;bottom:0;left:0;width:14px;background:var(--khata)}
+.khata-head{display:flex;justify-content:space-between;align-items:baseline;padding:16px 22px 12px 92px;background:#fff;border-bottom:2px solid var(--ink);position:relative;z-index:1}
+.khata-head b{font-stretch:75%;font-size:20px}
+.khata-head span{font-size:13px;color:var(--muted)}
+.entry{display:grid;grid-template-columns:60px 1fr auto;align-items:center;height:40px;padding:0 22px 0 24px;font-size:15px;position:relative;z-index:1}
+.entry .d{font-size:12px;color:var(--muted);text-align:right;padding-right:14px}
+.entry .n{padding-left:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry .a{font-variant-numeric:tabular-nums;font-weight:700}
+.entry .a.out{color:var(--khata)}
+.entry.new{background:rgba(161,23,47,.06)}
+.entry.total{border-top:2px solid var(--ink);height:46px;font-weight:800}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--ok);color:#fff;margin-left:8px;vertical-align:2px}
+.bill{position:absolute;left:-14px;bottom:-46px;width:190px;background:var(--slip);padding:14px 14px 18px;transform:rotate(-7deg);box-shadow:0 16px 30px -14px rgba(23,32,74,.5);font-size:12px;line-height:1.5;z-index:3;
+  clip-path:polygon(0 0,100% 0,100% 94%,92% 100%,84% 94%,76% 100%,68% 94%,60% 100%,52% 94%,44% 100%,36% 94%,28% 100%,20% 94%,12% 100%,4% 94%,0 100%)}
+.bill b{display:block;font-size:13px;font-stretch:80%;margin-bottom:6px}
+.bill .row{display:flex;justify-content:space-between;border-bottom:1px dashed #cfc7a8}
+.bill .row:last-child{border:0;font-weight:800;margin-top:4px}
+.scan{position:absolute;left:0;right:0;height:3px;background:var(--khata);box-shadow:0 0 12px var(--khata);top:0;opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .scan{animation:scan 1.6s .4s ease-in-out 1 forwards}
+  .entry.new{opacity:0;animation:write .5s 2.1s ease-out forwards}
+  .entry.new + .entry.total .a{animation:tick .4s 2.6s both}
+}
+@keyframes scan{0%{top:6%;opacity:1}90%{top:92%;opacity:1}100%{top:92%;opacity:0}}
+@keyframes write{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+@keyframes tick{from{color:var(--khata)}to{color:var(--ink)}}
+@media (max-width:520px){.desk{padding-left:0;padding-bottom:0}.bill{position:relative;width:170px;left:auto;bottom:auto;margin:-10px 0 0 auto;right:6px}.entry{grid-template-columns:48px 1fr auto;font-size:14px}.khata::before{left:62px}.khata-head{padding-left:80px}}
+
+/* FBR band */
+.fbr{background:var(--ink);color:#fff;padding:64px 0}
+.fbr-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center}
+.fbr h2{color:#fff}
+.fbr .lead{color:#C8CEE6;margin-top:16px}
+.fbr ul{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:12px}
+.fbr li{display:flex;gap:12px;align-items:flex-start}
+.fbr li svg{flex:none;margin-top:4px;color:#F3B4BF}
+.einv{background:#fff;color:var(--ink);border-radius:10px;padding:22px;font-size:14px;max-width:420px;justify-self:center;width:100%}
+.einv-top{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:12px}
+.einv-top b{font-stretch:75%;font-size:18px;display:block}
+.einv dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+.einv dt{color:var(--muted)}
+.einv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.einv .sent{margin-top:14px;display:flex;align-items:center;gap:10px;background:#E8F3EE;color:var(--ok);font-weight:700;padding:10px 12px;border-radius:8px}
+.qr{width:64px;height:64px;flex:none}
+@media (max-width:900px){.fbr-grid{grid-template-columns:1fr}}
+
+/* sections */
+section.block{padding:88px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-bottom:44px;flex-wrap:wrap}
+.sec-head .lead{max-width:44ch}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;counter-reset:s;border-top:2px solid var(--ink)}
+.step{padding:28px 28px 8px 0;counter-increment:s}
+.step + .step{padding-left:28px;border-left:1px solid var(--rule)}
+.step::before{content:counter(s);display:block;font-weight:800;font-stretch:62%;font-size:64px;line-height:1;color:var(--khata);margin-bottom:14px}
+.step p{color:var(--muted);margin-top:8px}
+@media (max-width:800px){.steps{grid-template-columns:1fr}.step + .step{padding-left:0;border-left:0;border-top:1px solid var(--rule)}}
+
+/* ledger of modules */
+.ledger{width:100%;border-collapse:collapse;font-size:16px}
+.ledger th{text-align:left;font-size:14px;font-weight:600;color:var(--muted);padding:0 16px 12px 0;border-bottom:2px solid var(--ink)}
+.ledger td{padding:18px 16px 18px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.ledger td:first-child{font-weight:800;font-stretch:80%;font-size:19px;width:24%}
+.ledger td:last-child{color:var(--muted);width:30%}
+.ledger tr.star td:first-child{color:var(--khata)}
+@media (max-width:760px){
+  .ledger thead{display:none}
+  .ledger tr{display:block;border-bottom:1px solid var(--rule);padding:16px 0}
+  .ledger td{display:block;border:0;padding:2px 0;width:auto!important}
+}
+
+/* investors feature */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.share{border:2px solid var(--ink);border-radius:10px;padding:24px;background:#fff}
+.share h3{margin-bottom:16px}
+.bar{display:flex;height:42px;border-radius:6px;overflow:hidden;margin:6px 0 18px}
+.bar span{display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.share table{width:100%;border-collapse:collapse;font-size:15px}
+.share td{padding:8px 0;border-top:1px solid var(--rule)}
+.share td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px}
+@media (max-width:900px){.split{grid-template-columns:1fr;gap:36px}}
+
+/* industries */
+.trades{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.trade{border:1.5px solid var(--ink);border-radius:999px;padding:10px 18px;font-weight:600;font-size:15px}
+.trade small{color:var(--muted);font-weight:400;margin-left:6px}
+
+/* pricing */
+.pricing{background:#fff;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.toggle{display:inline-flex;border:2px solid var(--ink);border-radius:999px;padding:3px;margin-bottom:34px}
+.toggle button{border:0;background:none;font:600 15px var(--display);padding:9px 18px;border-radius:999px;cursor:pointer;color:var(--ink)}
+.toggle button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.plan{padding:28px 24px;display:flex;flex-direction:column;gap:14px}
+.plan + .plan{border-left:1px solid var(--rule)}
+.plan.pick{background:var(--ink);color:#fff}
+.plan.pick .who,.plan.pick li{color:#C8CEE6}
+.plan .badge{align-self:flex-start;background:var(--khata);color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:5px}
+.price{font-weight:800;font-stretch:70%;font-size:clamp(28px,2.6vw,38px);white-space:nowrap;line-height:1;font-variant-numeric:tabular-nums}
+.price small{font-size:15px;font-weight:500;font-stretch:100%}
+.who{color:var(--muted);font-size:15px}
+.plan ul{list-style:none;padding:0;margin:0;display:grid;gap:7px;font-size:15px;color:var(--muted)}
+.plan ul li::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--khata);margin-right:10px;vertical-align:2px}
+.plan .btn{margin-top:auto;justify-content:center}
+.plan.pick .btn-line{border-color:#fff;color:#fff}
+.plan.pick .btn-line:hover{background:#fff;color:var(--ink)}
+.pay{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:24px;color:var(--muted);font-size:15px;align-items:center}
+.pay b{color:var(--ink)}
+@media (max-width:1000px){.plans{grid-template-columns:1fr 1fr}.plan:nth-child(3){border-left:0}.plan:nth-child(n+3){border-top:1px solid var(--rule)}}
+@media (max-width:560px){.plans{grid-template-columns:1fr}.plan + .plan{border-left:0;border-top:1px solid var(--rule)}}
+
+/* faq */
+.faq{max-width:820px}
+.faq details{border-bottom:1px solid var(--rule)}
+.faq summary{list-style:none;cursor:pointer;padding:22px 40px 22px 0;font-weight:700;font-size:19px;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:4px;top:16px;font-size:28px;font-weight:400;color:var(--khata);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 0 22px;color:var(--muted);max-width:68ch}
+
+/* closing */
+.close{background:var(--khata);color:#fff;padding:80px 0}
+.close-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:center}
+.close h2{color:#fff;max-width:14ch}
+.close .ur{font-size:24px;margin-top:10px;text-align:left;color:#FFD9DF}
+.contact{display:grid;gap:14px}
+.contact a,.contact div{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.1);border-radius:10px;padding:16px 18px;text-decoration:none}
+.contact a:hover{background:rgba(255,255,255,.18)}
+.contact small{display:block;color:#FFD9DF;font-size:13px}
+.close .btn{background:#fff;color:var(--khata);border-color:#fff}
+@media (max-width:900px){.close-grid{grid-template-columns:1fr}}
+
+footer{padding:48px 0 90px;font-size:14px;color:var(--muted)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px}
+.foot nav{display:flex;flex-wrap:wrap;gap:18px}
+.foot nav a{text-decoration:none}
+.foot nav a:hover{color:var(--khata)}
+
+.wa{position:fixed;right:20px;bottom:20px;z-index:30;width:58px;height:58px;border-radius:50%;background:#1E9E57;display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(0,0,0,.4)}
+.wa:hover{background:#178048}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#" aria-label="AI Accountant by Rindans Technology, home">
+      <span class="logo-mark" aria-hidden="true">R</span>
+      <span>AI Accountant<small>by Rindans Technology</small></span>
+    </a>
+    <nav class="nav-links" id="menu" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#fbr">FBR invoicing</a>
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">Questions</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="signin" href="/login">Sign in</a>
+      <a class="btn btn-red" href="/register">Start free<span class="long">&nbsp;demo</span></a>
+      <button class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Open menu" onclick="const m=document.getElementById('menu');const o=m.classList.toggle('open');this.setAttribute('aria-expanded',o)">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Snap the bill. Your khata writes itself.</h1>
+      <p class="ur" lang="ur">بل کی تصویر لیں، حساب خود بن جائے گا</p>
+      <p class="lead">AI Accountant reads your bills, receipts and bank slips, and records them in proper books: sales, stock, expenses and partners' profit. You check each entry before it is saved.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-red" href="/register">Start 7-day free demo</a>
+        <a class="btn btn-line" href="#how">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          Watch the 2-minute demo
+        </a>
+      </div>
+      <ul class="facts">
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>No card needed</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Ask in Urdu or English, typed or spoken</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>FBR digital invoicing</li>
+      </ul>
+    </div>
+
+    <div class="desk" aria-label="Example: a supplier bill is read and added to the cash book">
+      <div class="khata" role="img" aria-label="Cash book for 17 December showing four entries and a closing balance of PKR 2,31,450">
+        <div class="khata-head"><b>Cash book</b><span>Wed, 17 Dec 2026</span></div>
+        <div class="entry"><span class="d">09:40</span><span class="n">Opening balance</span><span class="a">2,10,000</span></div>
+        <div class="entry"><span class="d">11:15</span><span class="n">INV-0214, Ali Traders</span><span class="a">58,650</span></div>
+        <div class="entry"><span class="d">13:02</span><span class="n">Shop rent, December</span><span class="a out">−35,000</span></div>
+        <div class="entry new"><span class="d">16:28</span><span class="n">Bill, Hamza Packaging <span class="tag">from photo</span></span><span class="a out">−2,200</span></div>
+        <div class="entry total"><span class="d"></span><span class="n">Closing balance</span><span class="a">2,31,450</span></div>
+        <div class="entry"></div>
+      </div>
+      <div class="bill" aria-hidden="true">
+        <div class="scan"></div>
+        <b>HAMZA PACKAGING</b>
+        <div class="row"><span>Cartons 12×</span><span>1,800</span></div>
+        <div class="row"><span>Tape 4×</span><span>400</span></div>
+        <div class="row"><span>Total</span><span>Rs 2,200</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="fbr" id="fbr">
+  <div class="wrap fbr-grid">
+    <div>
+      <h2>Every invoice reaches FBR the moment you save it.</h2>
+      <p class="lead">Digital invoicing is now required for sales-tax registered businesses. AI Accountant sends each invoice to FBR in real time and prints the FBR number and QR code on it.</p>
+      <ul>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Buyer NTN and STRN checked before the invoice goes out</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Sales tax return figures ready for your consultant each month</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Withholding tracked, and SRB, PRA and KPRA services covered</span></li>
+      </ul>
+    </div>
+    <div class="einv" aria-label="Example of a sales tax invoice sent to FBR">
+      <div class="einv-top">
+        <div><b>Sales tax invoice</b><span style="color:var(--muted)">INV-0215</span></div>
+        <svg class="qr" viewBox="0 0 21 21" aria-label="FBR QR code" role="img"><rect width="21" height="21" fill="#fff"/><path fill="#17204A" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zM15 1v5h5V1zM16 2h3v3h-3zM0 14h7v7H0zM1 15v5h5v-5zM2 16h3v3H2zM8 0h2v2H8zM11 1h2v3h-2zM8 3h2v3H8zM9 8h3v2H9zM0 8h2v2H0zM3 9h3v2H3zM13 8h2v3h-2zM16 9h5v2h-5zM8 12h2v2H8zM11 12h3v2h-3zM15 13h2v3h-2zM18 12h3v2h-3zM8 15h3v2H8zM12 16h2v5h-2zM18 16h3v2h-3zM15 18h2v3h-2zM8 18h2v3H8zM19 19h2v2h-2z"/></svg>
+      </div>
+      <dl>
+        <dt>Buyer</dt><dd>Ali Traders</dd>
+        <dt>Buyer NTN</dt><dd>1234567-8</dd>
+        <dt>Value excl. tax</dt><dd>49,703</dd>
+        <dt>Sales tax 18%</dt><dd>8,947</dd>
+        <dt><b>Total</b></dt><dd><b>PKR 58,650</b></dd>
+      </dl>
+      <div class="sent"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Accepted by FBR at 11:15</div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>From a paper bill to your books in three steps.</h2>
+      <p class="lead">Nothing is saved until you say yes, and the photo stays attached to the entry.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><h3>Snap it</h3><p>Photograph a bill, receipt, payment slip, bank statement, salary sheet or stock sheet. Or just say what happened.</p></div>
+      <div class="step"><h3>Check it</h3><p>The assistant prepares the invoice, bill, expense or payment. Change anything that looks wrong.</p></div>
+      <div class="step"><h3>It's in the books</h3><p>Confirm, and stock, ledgers and reports update together. Ask later: “Who owes me money?”</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="features" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>One set of books for the whole business.</h2>
+      <p class="lead">Every figure is added up from the ledger, so the dashboard, the reports and your accountant always see the same numbers.</p>
+    </div>
+    <table class="ledger">
+      <thead><tr><th scope="col">Part of the business</th><th scope="col">What you can do</th><th scope="col">Who it helps</th></tr></thead>
+      <tbody>
+        <tr><td>Sales</td><td>Invoices, quotations, receipts and returns. Send an invoice on WhatsApp or email in one tap.</td><td>Counter staff, sales team</td></tr>
+        <tr><td>Purchases</td><td>Order, receive and pay suppliers, with what arrived checked against what was billed.</td><td>Store keeper</td></tr>
+        <tr><td>Stock</td><td>Stock in every branch, size and colour. Counts, adjustments and reorder alerts.</td><td>Owner, store keeper</td></tr>
+        <tr><td>Expenses</td><td>Each category has its own limit. A bigger spend waits for the owner's approval.</td><td>Owner, manager</td></tr>
+        <tr class="star"><td>Partners</td><td>Capital, agreed profit share, payouts and a statement for each partner.</td><td>Family and partnership businesses</td></tr>
+        <tr><td>Accounts</td><td>Profit and loss, balance sheet, cash flow, trial balance, ageing and month-end close.</td><td>Accountant</td></tr>
+        <tr><td>Tax</td><td>FBR digital invoicing, sales tax and withholding. Your tax consultant gets their own login.</td><td>Tax consultant</td></tr>
+        <tr><td>Branches and staff</td><td>Each person sees only their own branch and does only what their role allows. Every action is logged.</td><td>Owner</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="block" style="padding-top:0">
+  <div class="wrap split">
+    <div>
+      <h2>Partners' profit, divided the way you agreed.</h2>
+      <p class="lead" style="margin-top:16px">Most software stops at profit. AI Accountant also records each partner's capital and agreed share, works out what each one is owed, and keeps a statement you can hand them.</p>
+    </div>
+    <div class="share" aria-label="Example: December profit of PKR 6,00,000 shared between three partners">
+      <h3>December profit: PKR 6,00,000</h3>
+      <div class="bar" aria-hidden="true">
+        <span style="width:50%;background:var(--ink)">50%</span>
+        <span style="width:30%;background:var(--khata)">30%</span>
+        <span style="width:20%;background:#6C7AB0">20%</span>
+      </div>
+      <table>
+        <tr><td><span class="sw" style="background:var(--ink)"></span>Imran (founder)</td><td>3,00,000</td></tr>
+        <tr><td><span class="sw" style="background:var(--khata)"></span>Sana</td><td>1,80,000</td></tr>
+        <tr><td><span class="sw" style="background:#6C7AB0"></span>Bilal</td><td>1,20,000</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="block" style="padding-top:0">
+  <div class="wrap">
+    <h2>Set up for your trade.</h2>
+    <p class="lead" style="margin-top:14px">Pick your trade at sign-up and the product form shows the fields it needs.</p>
+    <div class="trades">
+      <span class="trade">Jewellers<small>weight, karat, gold rate</small></span>
+      <span class="trade">Retail shops<small>size, colour, barcode</small></span>
+      <span class="trade">Distributors<small>routes, credit limits</small></span>
+      <span class="trade">Pharmacies<small>batch, expiry</small></span>
+      <span class="trade">Wholesale<small>bulk rates, cartons</small></span>
+      <span class="trade">Services<small>projects, hours</small></span>
+    </div>
+  </div>
+</section>
+
+<section class="block pricing" id="pricing">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Start free. Pay when it works for you.</h2>
+      <p class="lead">Every plan has the whole application and the AI assistant. Plans differ by people, branches and storage.</p>
+    </div>
+    <div class="toggle" role="group" aria-label="Billing period">
+      <button type="button" aria-pressed="true" data-period="m">Monthly</button>
+      <button type="button" aria-pressed="false" data-period="y">Yearly, 2 months free</button>
+    </div>
+    <div class="plans">
+      <div class="plan">
+        <h3>Starter</h3>
+        <div class="price" data-m="3,000" data-y="2,500">PKR 3,000<small> / month</small></div>
+        <p class="who">One shop, finding its feet.</p>
+        <ul><li>2 users, 1 branch</li><li>5 GB for bills and documents</li><li>AI assistant included</li><li>Email support</li></ul>
+        <a class="btn btn-line" href="/register">Start free demo</a>
+      </div>
+      <div class="plan pick">
+        <span class="badge">Most businesses</span>
+        <h3>Growth</h3>
+        <div class="price" data-m="6,000" data-y="5,000">PKR 6,000<small> / month</small></div>
+        <p class="who">A growing business with a small team.</p>
+        <ul><li>5 users, 2 branches</li><li>20 GB for bills and documents</li><li>Partners and profit share</li><li>Priority support</li></ul>
+        <a class="btn btn-red" href="/register">Start free demo</a>
+      </div>
+      <div class="plan">
+        <h3>Business</h3>
+        <div class="price" data-m="14,000" data-y="11,667">PKR 14,000<small> / month</small></div>
+        <p class="who">Several branches and a finance team.</p>
+        <ul><li>12 users, 5 branches</li><li>50 GB for bills and documents</li><li>More AI use each month</li><li>Phone and WhatsApp support</li></ul>
+        <a class="btn btn-line" href="/register">Start free demo</a>
+      </div>
+      <div class="plan">
+        <h3>Enterprise</h3>
+        <div class="price">Custom</div>
+        <p class="who">More than 12 people, or terms of your own.</p>
+        <ul><li>Unlimited users and branches</li><li>A named contact</li><li>Invoice billing, your payment terms</li></ul>
+        <a class="btn btn-line" href="#contact">Talk to us</a>
+      </div>
+    </div>
+    <div class="pay"><b>Pay with</b><span>Debit or credit card</span><span>JazzCash</span><span>Easypaisa</span><span>Raast</span><span>Bank transfer</span></div>
+  </div>
+</section>
+
+<section class="block" id="faq">
+  <div class="wrap">
+    <h2 style="margin-bottom:24px">Questions owners ask us.</h2>
+    <div class="faq">
+      <details><summary>Do I need to know accounting?</summary><p>No. The “Simple” view shows money in, money out, who owes you and what you made, in everyday words. Your accountant can switch to the “Accountant” view for the full statements.</p></details>
+      <details><summary>Does it work in Urdu?</summary><p>Yes. Ask the assistant in Urdu or English, by typing or by voice, and it answers in the same language.</p></details>
+      <details><summary>Is my data safe?</summary><p>Each business is kept separate, sensitive details are encrypted, and every action by every user is recorded in the audit log. Your data is yours, and you can export it at any time.</p></details>
+      <details><summary>Can I move from Excel or another software?</summary><p>Yes. Upload your customers, suppliers, products and opening balances from Excel, and our team will check the import with you.</p></details>
+      <details><summary>What happens when the free demo ends?</summary><p>Choose a plan and everything you entered is kept. If you don't, the account becomes read-only, and nothing is deleted.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="close" id="contact">
+  <div class="wrap close-grid">
+    <div>
+      <h2>See your own numbers in ten minutes.</h2>
+      <p class="ur" lang="ur">آج ہی مفت ڈیمو شروع کریں</p>
+      <p style="margin:22px 0 28px;color:#FFE4E8;max-width:46ch">Start the demo, add a few bills, and ask the assistant how your month is going. Or message us and we'll set it up with you.</p>
+      <a class="btn" href="/register">Start 7-day free demo</a>
+    </div>
+    <div class="contact">
+      <a href="https://wa.me/923000000000"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.7-.1 1.3z"/></svg><span><small>WhatsApp, sales and support</small>+92 300 0000000</span></a>
+      <a href="mailto:support@rindanstechnology.com"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span><small>Email, reply within 1 working day</small>support@rindanstechnology.com</span></a>
+      <div><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span><small>Office, Mon to Sat, 10:00 to 18:00</small>Office address, Karachi</span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <a class="logo" href="#" style="margin-bottom:10px"><span class="logo-mark" aria-hidden="true">R</span><span>AI Accountant<small>by Rindans Technology</small></span></a>
+      <p>© 2026 Rindans Technology. NTN 0000000-0.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/pricing">Pricing</a><a href="/about">About</a><a href="/blog">Guides</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund-policy">Refunds</a><a href="/service-policy">Service and activation</a><a href="/contact">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+<a class="wa" href="https://wa.me/923000000000" aria-label="Message us on WhatsApp">
+  <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.7-.1 1.3z"/></svg>
+</a>
+
+<script>
+document.querySelectorAll('.toggle button').forEach(b=>b.addEventListener('click',()=>{
+  const y=b.dataset.period==='y';
+  document.querySelectorAll('.toggle button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('.price[data-m]').forEach(p=>{
+    p.innerHTML='PKR '+(y?p.dataset.y:p.dataset.m)+'<small>'+(y?' / month, billed yearly':' / month')+'</small>';
+  });
+}));
+</script>
+</body>
+</html>
